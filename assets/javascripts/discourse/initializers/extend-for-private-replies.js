@@ -6,25 +6,27 @@ function registerTopicFooterButtons(api, container, siteSettings) {
   api.registerTopicFooterButton({
     id: "privatereplies",
     icon() {
-      const isPrivate = this.get("topic.private_replies");
+      const isPrivate = this.topic.private_replies;
       return isPrivate ? "far-eye" : "far-eye-slash";
     },
     priority: 250,
     title() {
-      const isPrivate = this.get("topic.private_replies");
+      const isPrivate = this.topic.private_replies;
       return `private_replies.button.${isPrivate ? "public_replies" : "private_replies"}.help`;
     },
     label() {
-      const isPrivate = this.get("topic.private_replies");
+      const isPrivate = this.topic.private_replies;
       return `private_replies.button.${isPrivate ? "public_replies" : "private_replies"}.button`;
     },
     action() {
-      if (!this.get("topic.user_id")) {
+      const { topic } = this;
+
+      if (!topic.user_id) {
         return;
       }
 
       let action;
-      if (this.get("topic.private_replies")) {
+      if (topic.private_replies) {
         action = "disable";
       } else {
         action = "enable";
@@ -32,10 +34,10 @@ function registerTopicFooterButtons(api, container, siteSettings) {
 
       return ajax("/private_replies/" + action + ".json", {
         type: "PUT",
-        data: { topic_id: this.get("topic.id") },
+        data: { topic_id: topic.id },
       })
         .then((result) => {
-          this.set("topic.private_replies", result.private_replies_enabled);
+          topic.set("private_replies", result.private_replies_enabled);
         })
         .catch(popupAjaxError);
     },
@@ -45,8 +47,8 @@ function registerTopicFooterButtons(api, container, siteSettings) {
     classNames: ["private-replies"],
     dependentKeys: ["topic.private_replies"],
     displayed() {
-      const topic_owner_id = this.get("topic.user_id");
-      let topic = this.get("topic");
+      const { topic } = this;
+      const topic_owner_id = topic?.user_id;
       if (
         siteSettings.private_replies_on_selected_categories_only === false ||
         topic?.category?.custom_fields?.private_replies_enabled
