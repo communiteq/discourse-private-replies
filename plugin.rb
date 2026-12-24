@@ -2,7 +2,7 @@
 
 # name: discourse-private-replies
 # about: Communiteq private replies plugin
-# version: 2026.4.1
+# version: 2026.12.0
 # authors: Communiteq
 # url: https://www.communiteq.com/discoursehosting/kb/discourse-private-replies-plugin
 # meta_topic_id: 146712
